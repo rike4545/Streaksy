@@ -1,0 +1,16 @@
+# Per-user Xcode state (window layout, breakpoints, scheme state)
+xcuserdata/
+*.xcuserstate
+
+# macOS / Finder
+.DS_Store
+__MACOSX/
+
+# Build output
+build/
+DerivedData/
+*.dSYM.zip
+
+# Swift Package Manager (Package.resolved stays tracked for reproducible builds)
+.build/
+.swiftpm/

@@ -7,7 +7,7 @@ import SwiftUI
 ///
 /// If/when you remove the duplicate, update call sites to use `GFAddEditRoutineView`.
 struct GFAddEditRoutineView: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     @State private var draft: GFRoutine

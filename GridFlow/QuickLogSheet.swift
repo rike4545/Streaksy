@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct QuickLogSheet: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     private let habitID: UUID

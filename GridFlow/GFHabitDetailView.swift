@@ -18,7 +18,7 @@
 import SwiftUI
 
 struct GFHabitDetailView: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @AppStorage("gfConfirmDestructiveActions") private var confirmDestructiveActions: Bool = true
 

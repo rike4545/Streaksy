@@ -29,6 +29,19 @@ final class GFFileStore {
         return try decoder.decode(GFStoreState.self, from: data)
     }
 
+    /// Copies an existing but unreadable store file to a timestamped sibling so
+    /// that re-seeding never destroys the user's data. No-op if there is no file.
+    func preserveUnreadableStore() throws {
+        let url = GFShared.storeURL()
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+
+        let stamp = Date.now.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false))
+            .replacingOccurrences(of: ":", with: "-")
+        let backupURL = url.deletingLastPathComponent()
+            .appendingPathComponent("gridflow_store.unreadable-\(stamp).json")
+        try FileManager.default.copyItem(at: url, to: backupURL)
+    }
+
     func saveStore(_ state: GFStoreState) throws {
         let url = GFShared.storeURL()
         let data = try encoder.encode(state)

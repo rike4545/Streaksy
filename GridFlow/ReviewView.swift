@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ReviewView: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @AppStorage("gfShowArchivedByDefault") private var showArchivedByDefault: Bool = false
     @State private var showArchived = false
     @State private var searchText = ""

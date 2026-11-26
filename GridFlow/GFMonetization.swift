@@ -1,16 +1,17 @@
 import Foundation
-import Combine
+
 import StoreKit
 
 @MainActor
-final class GFMonetizationManager: ObservableObject {
+@Observable
+final class GFMonetizationManager {
     static let removeAdsProductID = "me.streaksy.premium.remove_ads"
     private static let cachedEntitlementKey = "gf.cached.remove_ads.entitlement"
 
-    @Published private(set) var isAdsRemoved: Bool
-    @Published private(set) var removeAdsProduct: Product?
-    @Published private(set) var isLoadingProducts = false
-    @Published private(set) var isPurchasing = false
+    private(set) var isAdsRemoved: Bool
+    private(set) var removeAdsProduct: Product?
+    private(set) var isLoadingProducts = false
+    private(set) var isPurchasing = false
 
     private var transactionUpdatesTask: Task<Void, Never>?
 

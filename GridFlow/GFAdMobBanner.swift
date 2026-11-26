@@ -1,5 +1,5 @@
 import SwiftUI
-import Combine
+
 
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
@@ -7,13 +7,14 @@ import UIKit
 #endif
 
 @MainActor
-final class GFAdsManager: ObservableObject {
+@Observable
+final class GFAdsManager {
     static let infoPlistAppIDKey = "GADApplicationIdentifier"
     static let appID = "ca-app-pub-9917450718827221~5441078952"
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/2699365544"
     static let debugBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
 
-    @Published private(set) var didStartSDK = false
+    private(set) var didStartSDK = false
 
     var isConfigured: Bool {
         guard let value = Bundle.main.object(forInfoDictionaryKey: Self.infoPlistAppIDKey) as? String else {

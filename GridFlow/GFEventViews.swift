@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct GFEventCard: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.colorScheme) private var scheme
 
     let event: GFEvent
@@ -88,7 +88,7 @@ struct GFEventCard: View {
 }
 
 struct GFEventDetailView: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @AppStorage("gfConfirmDestructiveActions") private var confirmDestructiveActions: Bool = true
 
@@ -381,7 +381,7 @@ struct GFEventDetailView: View {
 }
 
 struct GFAddEditEventView: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     private let editing: GFEvent?

@@ -9,7 +9,7 @@
 import SwiftUI
 
 struct MiniGrid: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

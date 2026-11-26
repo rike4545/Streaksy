@@ -1,23 +1,31 @@
 import SwiftUI
 
 struct RootView: View {
-    @EnvironmentObject private var monetization: GFMonetizationManager
-    @EnvironmentObject private var adsManager: GFAdsManager
+    @Environment(GFMonetizationManager.self) private var monetization
+    @Environment(GFAdsManager.self) private var adsManager
 
     var body: some View {
         Group {
             TabView {
                 // Each tab owns its own NavigationStack.
-                DashboardView()
-                    .tabItem { Label("Dashboard", systemImage: "square.grid.2x2") }
+                // `sidebarAdaptable` lets the tabs become a sidebar when the window
+                // is wide (iPad, foldable iPhone unfolded, Stage Manager/multitasking)
+                // and stay a tab bar in compact widths.
+                Tab("Dashboard", systemImage: "square.grid.2x2") {
+                    DashboardView()
+                }
 
-                ReviewView()
-                    .tabItem { Label("Review", systemImage: "chart.line.uptrend.xyaxis") }
+                Tab("Review", systemImage: "chart.line.uptrend.xyaxis") {
+                    ReviewView()
+                }
 
-                SettingsView()
-                    .tabItem { Label("Settings", systemImage: "gear") }
+                Tab("Settings", systemImage: "gear") {
+                    SettingsView()
+                }
             }
-            .modifier(GFTabBarBackgroundModifier())
+            .tabViewStyle(.sidebarAdaptable)
+            .toolbarBackground(.visible, for: .tabBar)
+            .toolbarBackground(.ultraThinMaterial, for: .tabBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !monetization.isAdsRemoved && adsManager.canShowBanner {
                     VStack(spacing: 0) {
@@ -30,18 +38,6 @@ struct RootView: View {
                     .background(.ultraThinMaterial)
                 }
             }
-        }
-    }
-}
-
-private struct GFTabBarBackgroundModifier: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 16.0, *) {
-            content
-                .toolbarBackground(.visible, for: .tabBar)
-                .toolbarBackground(.ultraThinMaterial, for: .tabBar)
-        } else {
-            content
         }
     }
 }

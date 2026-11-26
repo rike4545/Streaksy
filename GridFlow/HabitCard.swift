@@ -16,7 +16,7 @@ import SwiftUI
 // MARK: - Habit Card
 
 struct GFHabitCard: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.colorScheme) private var scheme
 
     let habit: GFHabit
@@ -180,7 +180,7 @@ struct GFHabitCard: View {
 // MARK: - Routine Card
 
 struct GFRoutineCard: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.colorScheme) private var scheme
 
     let routine: GFRoutine

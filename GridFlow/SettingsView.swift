@@ -17,8 +17,8 @@ import UIKit
 import StoreKit
 
 struct SettingsView: View {
-    @EnvironmentObject private var store: GFStore
-    @EnvironmentObject private var monetization: GFMonetizationManager
+    @Environment(GFStore.self) private var store
+    @Environment(GFMonetizationManager.self) private var monetization
     @Environment(\.dismiss) private var dismissView
     @Environment(\.presentationMode) private var presentationMode
 

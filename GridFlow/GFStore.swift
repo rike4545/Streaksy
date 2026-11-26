@@ -1,18 +1,19 @@
 import Foundation
-import Combine
+
 import SwiftUI
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
 
 @MainActor
-final class GFStore: ObservableObject {
+@Observable
+final class GFStore {
 
     // MARK: - Published State
 
-    @Published private(set) var habits: [GFHabit] = []
-    @Published private(set) var routines: [GFRoutine] = []
-    @Published private(set) var events: [GFEvent] = []
+    private(set) var habits: [GFHabit] = []
+    private(set) var routines: [GFRoutine] = []
+    private(set) var events: [GFEvent] = []
 
     // MARK: - Internals
 
@@ -34,11 +35,20 @@ final class GFStore: ObservableObject {
             events = state.events
             await publishSnapshotAndRefresh()
         } catch {
+            // The save file exists but could not be read. Never overwrite it
+            // without first keeping a copy; if the copy fails, leave the file
+            // on disk alone and only show seeded data for this session.
             let seeded = GFStoreState.seeded()
             habits = seeded.habits
             routines = seeded.routines
             events = seeded.events
-            await persist()
+
+            do {
+                try GFFileStore.shared.preserveUnreadableStore()
+                await persist()
+            } catch {
+                print("Could not back up unreadable store, skipping save: \(error)")
+            }
         }
     }
 

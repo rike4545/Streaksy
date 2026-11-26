@@ -9,7 +9,7 @@
 import SwiftUI
 
 struct RoutineDetailView: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     let routineID: UUID
@@ -203,7 +203,7 @@ struct RoutineDetailView: View {
 // MARK: - Step Row (file-private to avoid collisions)
 
 private struct RoutineStepRow: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
 
     let step: GFRoutineStep
     let day: Date

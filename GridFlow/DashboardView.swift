@@ -11,7 +11,7 @@
 import SwiftUI
 
 struct DashboardView: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
 
     @State private var showingAddHabit = false
     @State private var showingAddRoutine = false
@@ -391,7 +391,7 @@ struct DashboardView: View {
 // MARK: - In-file Quick Log Sheet (avoids missing QuickLogSheet type + avoids redeclaration collisions)
 
 private struct DashboardQuickLogSheet: View {
-    @EnvironmentObject private var store: GFStore
+    @Environment(GFStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     let habit: GFHabit

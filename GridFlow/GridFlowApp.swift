@@ -8,9 +8,9 @@ import SwiftUI
 @main
 struct GridFlowApp: App {
 
-    @StateObject private var store = GFStore()
-    @StateObject private var monetization = GFMonetizationManager()
-    @StateObject private var adsManager = GFAdsManager()
+    @State private var store = GFStore()
+    @State private var monetization = GFMonetizationManager()
+    @State private var adsManager = GFAdsManager()
 
     // Optional override (defaults to System)
     @AppStorage("gfAppearanceMode") private var appearanceModeRaw: String = GFAppearanceMode.system.rawValue
@@ -23,9 +23,9 @@ struct GridFlowApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(store)
-                .environmentObject(monetization)
-                .environmentObject(adsManager)
+                .environment(store)
+                .environment(monetization)
+                .environment(adsManager)
                 .preferredColorScheme(preferredScheme) // enables dark mode support + optional override
                 .tint(Color(hex: accentHex))
                 .task {
