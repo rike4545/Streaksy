@@ -85,9 +85,37 @@ struct GFAdBannerPlacement: View {
                 GFAdBannerRepresentable(adUnitID: adUnitID, adSize: adSize)
                     .frame(width: adSize.size.width, height: adSize.size.height)
             }
+            .clipped()
         #else
         Color.clear.frame(height: 0)
         #endif
+    }
+}
+
+/// Adds the banner above the bottom edge of a tab's content, unless ads are removed.
+/// Applied per tab so the tab bar stays visible below the ad.
+struct GFBannerInsetModifier: ViewModifier {
+    @Environment(GFMonetizationManager.self) private var monetization
+    @Environment(GFAdsManager.self) private var adsManager
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            if !monetization.isAdsRemoved && adsManager.canShowBanner {
+                VStack(spacing: 0) {
+                    Divider().opacity(0.25)
+                    GFAdBannerPlacement(adUnitID: adsManager.bannerAdUnitID)
+                        .padding(.top, 4)
+                        .padding(.bottom, 2)
+                }
+                .background(.ultraThinMaterial)
+            }
+        }
+    }
+}
+
+extension View {
+    func gfBannerInset() -> some View {
+        modifier(GFBannerInsetModifier())
     }
 }
 
