@@ -65,26 +65,13 @@ final class GFAdsManager {
 struct GFAdBannerPlacement: View {
     let adUnitID: String
 
-    // Measured width of the slot; adaptive banners are sized from it.
-    @State private var availableWidth: CGFloat = 0
-
     var body: some View {
         #if canImport(GoogleMobileAds)
-        // Size the slot to the ad's real height. A fixed height clips the
-        // larger adaptive banner sizes.
-        let adSize = largeAnchoredAdaptiveBanner(width: max(320, availableWidth))
-
-        Color.clear
-            .frame(height: adSize.size.height)
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.size.width
-            } action: { newWidth in
-                availableWidth = newWidth
-            }
-            .overlay {
-                GFAdBannerRepresentable(adUnitID: adUnitID, adSize: adSize)
-                    .frame(width: adSize.size.width, height: adSize.size.height)
-            }
+        // Standard 320x50 banner. Its size is fixed, so the creative can't
+        // draw outside the slot the way the measured adaptive size did.
+        GFAdBannerRepresentable(adUnitID: adUnitID, adSize: AdSizeBanner)
+            .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
+            .frame(maxWidth: .infinity)
             .clipped()
         #else
         Color.clear.frame(height: 0)
