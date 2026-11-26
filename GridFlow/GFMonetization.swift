@@ -34,9 +34,8 @@ final class GFMonetizationManager {
         }
     }
 
-    deinit {
-        transactionUpdatesTask?.cancel()
-    }
+    // No deinit: this manager is owned by the App for the whole session, and
+    // a deinit cannot touch main-actor state under Swift's isolation rules.
 
     func loadProducts() async {
         guard !isLoadingProducts else { return }
