@@ -46,11 +46,7 @@ final class GFAdsManager {
 
     private func requestTrackingPermissionIfNeeded() async {
         guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
-        await withCheckedContinuation { continuation in
-            ATTrackingManager.requestTrackingAuthorization { _ in
-                continuation.resume()
-            }
-        }
+        _ = await ATTrackingManager.requestTrackingAuthorization()
     }
 
     var bannerAdUnitID: String {

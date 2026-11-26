@@ -67,8 +67,11 @@ enum GFLiveActivityCoordinator {
 
 // MARK: - Attributes (shared with widget extension)
 
-struct GFTodayFocusAttributes: ActivityAttributes {
-    public struct ContentState: Codable, Hashable {
+// `nonisolated`: the project defaults every type to the main actor, but
+// ActivityKit encodes and decodes these off the main actor, so the
+// conformances must not be main-actor isolated.
+nonisolated struct GFTodayFocusAttributes: ActivityAttributes {
+    nonisolated struct ContentState: Codable, Hashable {
         var focus: [GFFocusItem]
         var updatedAt: Date
     }
