@@ -31,19 +31,19 @@ extension Color {
 
 // MARK: - Habit types
 
-public enum GFHabitKind: String, Codable, CaseIterable, Hashable, Sendable {
+nonisolated public enum GFHabitKind: String, Codable, CaseIterable, Hashable, Sendable {
     case check
     case count
     case timer
 }
 
-public enum GFGoalPeriod: String, Codable, CaseIterable, Hashable, Sendable {
+nonisolated public enum GFGoalPeriod: String, Codable, CaseIterable, Hashable, Sendable {
     case day
     case week
     case month
 }
 
-public struct GFHabitLog: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFHabitLog: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var day: Date
     public var value: Double
@@ -57,7 +57,7 @@ public struct GFHabitLog: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
-public struct GFHabit: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFHabit: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var name: String
     public var emoji: String
@@ -108,7 +108,7 @@ public struct GFHabit: Identifiable, Codable, Hashable, Sendable {
 
 // MARK: - Routine types
 
-public enum GFRoutineRule: Hashable, Sendable {
+nonisolated public enum GFRoutineRule: Hashable, Sendable {
     case allRequired
     case atLeast(Int)
 
@@ -147,13 +147,13 @@ extension GFRoutineRule: Codable {
     }
 }
 
-public struct GFRoutineStepLog: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFRoutineStepLog: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var day: Date
     public init(id: UUID = UUID(), day: Date) { self.id = id; self.day = day }
 }
 
-public struct GFRoutineStep: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFRoutineStep: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var title: String
     public var order: Int
@@ -169,7 +169,7 @@ public struct GFRoutineStep: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
-public struct GFRoutine: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFRoutine: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var name: String
     public var emoji: String
@@ -205,7 +205,7 @@ public struct GFRoutine: Identifiable, Codable, Hashable, Sendable {
 
 // MARK: - Event log types
 
-public struct GFEventLog: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFEventLog: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var loggedAt: Date
     public var note: String?
@@ -217,7 +217,7 @@ public struct GFEventLog: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
-public struct GFEvent: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFEvent: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var name: String
     public var emoji: String
@@ -250,9 +250,9 @@ public struct GFEvent: Identifiable, Codable, Hashable, Sendable {
 
 // MARK: - Widget-ish snapshot types (used by GFStore)
 
-public enum GFFocusItemType: String, Codable, Hashable, Sendable { case habit, routine, event }
+nonisolated public enum GFFocusItemType: String, Codable, Hashable, Sendable { case habit, routine, event }
 
-public struct GFFocusItem: Identifiable, Codable, Hashable, Sendable {
+nonisolated public struct GFFocusItem: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var type: GFFocusItemType
     public var title: String
@@ -262,7 +262,7 @@ public struct GFFocusItem: Identifiable, Codable, Hashable, Sendable {
     public var isCompleteToday: Bool
 }
 
-public struct GFWidgetSnapshot: Codable, Hashable, Sendable {
+nonisolated public struct GFWidgetSnapshot: Codable, Hashable, Sendable {
     public var generatedAt: Date
     public var focus: [GFFocusItem]
 }

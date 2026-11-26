@@ -38,7 +38,7 @@ final class GFAdsManager {
         await requestTrackingPermissionIfNeeded()
 
         #if canImport(GoogleMobileAds)
-        MobileAds.shared.start(completionHandler: nil)
+        _ = await MobileAds.shared.start()
         #endif
 
         didStartSDK = true
