@@ -62,16 +62,36 @@ final class GFAdsManager {
     }
 }
 
+/// The adaptive banner. It is sized to the width it is given, clipped to that
+/// slot, and takes no space until AdMob has delivered an ad, so an empty or
+/// failed load never leaves a blank gap.
 struct GFAdBannerPlacement: View {
     let adUnitID: String
 
+    @State private var availableWidth: CGFloat = 0
+    @State private var isLoaded = false
+
+    private let cornerRadius: CGFloat = 14
+
     var body: some View {
         #if canImport(GoogleMobileAds)
-        // Standard 320x50 banner. Its size is fixed, so the creative can't
-        // draw outside the slot the way the measured adaptive size did.
-        GFAdBannerRepresentable(adUnitID: adUnitID, adSize: AdSizeBanner)
-            .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
-            .frame(maxWidth: .infinity)
+        // Anchored adaptive banner: Google's recommended size for a banner that
+        // spans a width. The minimum of 320 keeps the request valid before the
+        // first layout pass has measured the width.
+        let adSize = currentOrientationAnchoredAdaptiveBanner(width: max(320, availableWidth))
+
+        Color.clear
+            .frame(height: isLoaded ? adSize.size.height : 0)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { newWidth in
+                availableWidth = newWidth
+            }
+            .overlay {
+                GFAdBannerRepresentable(adUnitID: adUnitID, adSize: adSize, isLoaded: $isLoaded)
+                    .frame(width: adSize.size.width, height: adSize.size.height)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .clipped()
         #else
         Color.clear.frame(height: 0)
@@ -79,30 +99,22 @@ struct GFAdBannerPlacement: View {
     }
 }
 
-/// Adds the banner above the bottom edge of a tab's content, unless ads are removed.
-/// Applied per tab so the tab bar stays visible below the ad.
-struct GFBannerInsetModifier: ViewModifier {
+/// Places the banner in the native bottom accessory above the tab bar (iOS 26+),
+/// so it picks up the system's glass styling and never covers the tab bar.
+/// Hidden when the user has removed ads or the SDK is not configured.
+struct GFAdAccessoryModifier: ViewModifier {
     @Environment(GFMonetizationManager.self) private var monetization
     @Environment(GFAdsManager.self) private var adsManager
 
     func body(content: Content) -> some View {
-        content.safeAreaInset(edge: .bottom, spacing: 0) {
-            if !monetization.isAdsRemoved && adsManager.canShowBanner {
-                VStack(spacing: 0) {
-                    Divider().opacity(0.25)
-                    GFAdBannerPlacement(adUnitID: adsManager.bannerAdUnitID)
-                        .padding(.top, 4)
-                        .padding(.bottom, 2)
-                }
-                .background(.ultraThinMaterial)
+        if !monetization.isAdsRemoved && adsManager.canShowBanner {
+            content.tabViewBottomAccessory {
+                GFAdBannerPlacement(adUnitID: adsManager.bannerAdUnitID)
+                    .padding(.horizontal, 16)
             }
+        } else {
+            content
         }
-    }
-}
-
-extension View {
-    func gfBannerInset() -> some View {
-        modifier(GFBannerInsetModifier())
     }
 }
 
@@ -110,6 +122,7 @@ extension View {
 private struct GFAdBannerRepresentable: UIViewRepresentable {
     let adUnitID: String
     let adSize: AdSize
+    @Binding var isLoaded: Bool
 
     func makeUIView(context: Context) -> BannerView {
         let bannerView = BannerView(adSize: adSize)
@@ -127,13 +140,15 @@ private struct GFAdBannerRepresentable: UIViewRepresentable {
     func updateUIView(_ bannerView: BannerView, context: Context) {
         bannerView.rootViewController = UIApplication.shared.gfTopViewController()
 
-        if bannerView.adUnitID != adUnitID {
-            bannerView.adUnitID = adUnitID
-        }
-
         let sizeChanged = context.coordinator.lastLoadedSize != adSize.size
         let unitChanged = context.coordinator.lastLoadedUnitID != adUnitID
 
+        if unitChanged {
+            bannerView.adUnitID = adUnitID
+        }
+
+        // Only reload when the size or unit actually changes, not on every
+        // SwiftUI update. Extra requests are wasted and can violate AdMob policy.
         if sizeChanged || unitChanged {
             bannerView.adSize = adSize
             bannerView.load(Request())
@@ -143,14 +158,24 @@ private struct GFAdBannerRepresentable: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(isLoaded: $isLoaded)
     }
 
     final class Coordinator: NSObject, BannerViewDelegate {
         var lastLoadedSize: CGSize = .zero
         var lastLoadedUnitID: String = ""
+        private let isLoaded: Binding<Bool>
+
+        init(isLoaded: Binding<Bool>) {
+            self.isLoaded = isLoaded
+        }
+
+        func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            isLoaded.wrappedValue = true
+        }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+            isLoaded.wrappedValue = false
             #if DEBUG
             print("AdMob banner failed: \(error.localizedDescription)")
             #endif
