@@ -1,5 +1,5 @@
 import SwiftUI
-
+import AppTrackingTransparency
 
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
@@ -23,7 +23,7 @@ final class GFAdsManager {
         return !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    func startSDKIfNeeded() {
+    func startSDKIfNeeded() async {
         guard !didStartSDK else { return }
         guard isConfigured else {
             #if DEBUG
@@ -32,11 +32,25 @@ final class GFAdsManager {
             return
         }
 
+        // Ask for tracking permission before the SDK starts so ad personalization
+        // follows the user's choice. iOS only shows the prompt once; later calls
+        // return the stored answer immediately.
+        await requestTrackingPermissionIfNeeded()
+
         #if canImport(GoogleMobileAds)
         MobileAds.shared.start(completionHandler: nil)
         #endif
 
         didStartSDK = true
+    }
+
+    private func requestTrackingPermissionIfNeeded() async {
+        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
+        await withCheckedContinuation { continuation in
+            ATTrackingManager.requestTrackingAuthorization { _ in
+                continuation.resume()
+            }
+        }
     }
 
     var bannerAdUnitID: String {
@@ -55,17 +69,26 @@ final class GFAdsManager {
 struct GFAdBannerPlacement: View {
     let adUnitID: String
 
+    // Measured width of the slot; adaptive banners are sized from it.
+    @State private var availableWidth: CGFloat = 0
+
     var body: some View {
         #if canImport(GoogleMobileAds)
-        GeometryReader { geo in
-            let width = max(320, geo.size.width)
-            let adSize = largeAnchoredAdaptiveBanner(width: width)
+        // Size the slot to the ad's real height. A fixed height clips the
+        // larger adaptive banner sizes.
+        let adSize = largeAnchoredAdaptiveBanner(width: max(320, availableWidth))
 
-            GFAdBannerRepresentable(adUnitID: adUnitID, adSize: adSize)
-                .frame(width: adSize.size.width, height: adSize.size.height)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(height: 64)
+        Color.clear
+            .frame(height: adSize.size.height)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { newWidth in
+                availableWidth = newWidth
+            }
+            .overlay {
+                GFAdBannerRepresentable(adUnitID: adUnitID, adSize: adSize)
+                    .frame(width: adSize.size.width, height: adSize.size.height)
+            }
         #else
         Color.clear.frame(height: 0)
         #endif

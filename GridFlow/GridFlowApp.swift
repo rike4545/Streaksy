@@ -29,7 +29,7 @@ struct GridFlowApp: App {
                 .preferredColorScheme(preferredScheme) // enables dark mode support + optional override
                 .tint(Color(hex: accentHex))
                 .task {
-                    adsManager.startSDKIfNeeded()
+                    await adsManager.startSDKIfNeeded()
                 }
         }
     }
