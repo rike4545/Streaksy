@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A8F4D10A2F27000100A87E11 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A8F4D10B2F27000100A87E11 /* GoogleMobileAds */; };
+		A82EC975C6F1213999FEA76F /* UnityAdapterTarget in Frameworks */ = {isa = PBXBuildFile; productRef = 56C51C2949F409111389C6A8 /* UnityAdapterTarget */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +58,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A8F4D10A2F27000100A87E11 /* GoogleMobileAds in Frameworks */,
+				A82EC975C6F1213999FEA76F /* UnityAdapterTarget in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,6 +120,7 @@
 			name = Streaksy;
 			packageProductDependencies = (
 				A8F4D10B2F27000100A87E11 /* GoogleMobileAds */,
+				56C51C2949F409111389C6A8 /* UnityAdapterTarget */,
 			);
 			productName = GridFlow;
 			productReference = 931E2F862F07613F000FC696 /* Streaksy.app */;
@@ -203,6 +206,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A8F4D10C2F27000100A87E11 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				49F6F9B90B659F8DE57A75C2 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 931E2F872F07613F000FC696 /* Products */;
@@ -595,7 +599,15 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 13.1.0;
+				minimumVersion = 13.3.0;
+			};
+		};
+		49F6F9B90B659F8DE57A75C2 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/googleads-mobile-ios-mediation-unity.git";
+			requirement = {
+				branch = main;
+				kind = branch;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -605,6 +617,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A8F4D10C2F27000100A87E11 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		56C51C2949F409111389C6A8 /* UnityAdapterTarget */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 49F6F9B90B659F8DE57A75C2 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */;
+			productName = UnityAdapterTarget;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
