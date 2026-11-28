@@ -95,9 +95,9 @@ struct GFAddEditRoutineView: View {
             }
             .navigationTitle(draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "New Routine" : "Edit Routine")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button("Save", systemImage: "checkmark") {
                         Task {
                             normalizeOrders()
                             draft.rule = (ruleMode == .allRequired) ? .allRequired : .atLeast(max(1, atLeastTarget))

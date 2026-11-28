@@ -441,10 +441,10 @@ private struct DashboardQuickLogSheet: View {
             .navigationTitle("Quick Log")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
+                    Button("Add", systemImage: "plus") {
                         Task {
                             switch habit.kind {
                             case .check:

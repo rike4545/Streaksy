@@ -71,7 +71,7 @@ struct SettingsView: View {
             .tint(accentColor)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { doneTapped() }
+                    Button("Done", systemImage: "checkmark") { doneTapped() }
                 }
             }
             .onAppear {
@@ -871,7 +871,7 @@ private struct GFSettingsHelpSheet: View {
             .navigationTitle("How it works")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done", systemImage: "checkmark") { dismiss() }
                 }
             }
             .tint(accent)

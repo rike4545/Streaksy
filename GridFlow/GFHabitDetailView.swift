@@ -68,7 +68,7 @@ struct GFHabitDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Edit") { showingEdit = true }
+                    Button("Edit", systemImage: "pencil") { showingEdit = true }
 
                     Button(habit.isPinned ? "Unpin" : "Pin") {
                         Task { await store.setHabitPinned(habit.id, !habit.isPinned) }
@@ -346,13 +346,13 @@ struct GFHabitDetailView: View {
             .navigationTitle("Custom Add")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button("Cancel", systemImage: "xmark") {
                         customNote = ""
                         showCustomAdd = false
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
+                    Button("Add", systemImage: "plus") {
                         Task {
                             let v: Double
                             switch habit.kind {
