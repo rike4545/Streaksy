@@ -5,6 +5,9 @@ import AppTrackingTransparency
 import GoogleMobileAds
 import UIKit
 #endif
+#if canImport(UserMessagingPlatform)
+import UserMessagingPlatform
+#endif
 
 @MainActor
 @Observable
@@ -16,6 +19,12 @@ final class GFAdsManager {
 
     private(set) var didStartSDK = false
 
+    /// True once Google's consent form (EEA, UK, Switzerland) allows ad requests.
+    private(set) var canRequestAds = false
+
+    /// True where Google requires an "Ad Privacy Choices" entry point.
+    private(set) var privacyOptionsRequired = false
+
     var isConfigured: Bool {
         guard let value = Bundle.main.object(forInfoDictionaryKey: Self.infoPlistAppIDKey) as? String else {
             return false
@@ -23,8 +32,13 @@ final class GFAdsManager {
         return !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    func startSDKIfNeeded() async {
-        guard !didStartSDK else { return }
+    /// Runs Google's consent form, then Apple's tracking prompt, then starts
+    /// the SDK only if consent allows ads. Someone who bought Remove Ads skips
+    /// all of it. When this returns, the Remove Ads offer and the 30-day
+    /// reminder may run.
+    func startSDKIfNeeded(adsRemoved: Bool = false) async {
+        defer { AdSupportCenter.shared.consentFlowDidFinish() }
+        guard !didStartSDK, !adsRemoved else { return }
         guard isConfigured else {
             #if DEBUG
             print("AdMob disabled: missing \(Self.infoPlistAppIDKey) in Info.plist")
@@ -32,16 +46,48 @@ final class GFAdsManager {
             return
         }
 
-        // Ask for tracking permission before the SDK starts so ad personalization
-        // follows the user's choice. iOS only shows the prompt once; later calls
-        // return the stored answer immediately.
+        #if canImport(UserMessagingPlatform)
+        do {
+            try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
+            try await ConsentForm.loadAndPresentIfRequired(from: nil)
+        } catch {
+            #if DEBUG
+            print("Ad consent flow error: \(error.localizedDescription)")
+            #endif
+        }
+        privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        canRequestAds = ConsentInformation.shared.canRequestAds
+        #else
+        canRequestAds = true
+        #endif
+
+        // Tracking prompt after the consent form so the two never stack, and
+        // before the SDK starts so ad personalization follows the choice.
         await requestTrackingPermissionIfNeeded()
+
+        guard canRequestAds else { return }
 
         #if canImport(GoogleMobileAds)
         _ = await MobileAds.shared.start()
         #endif
 
         didStartSDK = true
+    }
+
+    /// Opens Google's privacy options so the person can change their ad choice.
+    func presentPrivacyOptions() async {
+        #if canImport(UserMessagingPlatform)
+        do {
+            try await ConsentForm.presentPrivacyOptionsForm(from: nil)
+        } catch {
+            #if DEBUG
+            print("Privacy options error: \(error.localizedDescription)")
+            #endif
+        }
+        canRequestAds = ConsentInformation.shared.canRequestAds
+        privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        AdSupportCenter.shared.evaluate()
+        #endif
     }
 
     private func requestTrackingPermissionIfNeeded() async {
@@ -57,8 +103,9 @@ final class GFAdsManager {
         #endif
     }
 
+    /// No ad request before consent allows it.
     var canShowBanner: Bool {
-        isConfigured && didStartSDK
+        isConfigured && didStartSDK && canRequestAds
     }
 }
 

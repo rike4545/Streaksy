@@ -23,13 +23,16 @@ struct GridFlowApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // Inside the environment it reads (GFMonetizationManager).
+                .streaksyAdSupportPrompts()
                 .environment(store)
                 .environment(monetization)
                 .environment(adsManager)
                 .preferredColorScheme(preferredScheme) // enables dark mode support + optional override
                 .tint(Color(hex: accentHex))
                 .task {
-                    await adsManager.startSDKIfNeeded()
+                    await monetization.refreshEntitlements()
+                    await adsManager.startSDKIfNeeded(adsRemoved: monetization.isAdsRemoved)
                 }
         }
     }

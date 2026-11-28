@@ -19,6 +19,7 @@ import StoreKit
 struct SettingsView: View {
     @Environment(GFStore.self) private var store
     @Environment(GFMonetizationManager.self) private var monetization
+    @Environment(GFAdsManager.self) private var adsManager
     @Environment(\.dismiss) private var dismissView
     @Environment(\.presentationMode) private var presentationMode
 
@@ -249,6 +250,14 @@ struct SettingsView: View {
                     Label("Reload Products", systemImage: "arrow.triangle.2.circlepath")
                 }
                 .disabled(monetization.isLoadingProducts || monetization.isPurchasing)
+            }
+
+            if adsManager.privacyOptionsRequired {
+                Button {
+                    Task { await adsManager.presentPrivacyOptions() }
+                } label: {
+                    Label("Ad Privacy Choices", systemImage: "hand.raised")
+                }
             }
         }
     }
