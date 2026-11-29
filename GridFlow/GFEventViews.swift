@@ -131,7 +131,7 @@ struct GFEventDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Edit") { showingEdit = true }
+                    Button("Edit", systemImage: "pencil") { showingEdit = true }
 
                     Button(event.isPinned ? "Unpin" : "Pin") {
                         Task { await store.setEventPinned(event.id, !event.isPinned) }
@@ -183,7 +183,7 @@ struct GFEventDetailView: View {
                 .navigationTitle("Log Event")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") {
+                        Button("Cancel", systemImage: "xmark") {
                             noteText = ""
                             showNoteSheet = false
                         }
@@ -441,10 +441,10 @@ struct GFAddEditEventView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { saveTapped() }
+                    Button("Save", systemImage: "checkmark") { saveTapped() }
                 }
             }
             .confirmationDialog("Delete event?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {

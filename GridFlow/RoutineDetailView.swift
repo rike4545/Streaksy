@@ -51,7 +51,7 @@ struct RoutineDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Edit") { showingEdit = true }
+                    Button("Edit", systemImage: "pencil") { showingEdit = true }
 
                     Button(routine.isPinned ? "Unpin" : "Pin") {
                         Task { await store.setRoutinePinned(routine.id, !routine.isPinned) }
