@@ -6,6 +6,7 @@
 //  GFMonetizationManager's existing Remove Ads purchase.
 //
 
+import StoreKit
 import SwiftUI
 
 @MainActor
