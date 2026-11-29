@@ -11,8 +11,11 @@ struct GFAddEditRoutineView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var draft: GFRoutine
-    @State private var ruleMode: RuleMode = .allRequired
-    @State private var atLeastTarget: Int = 3
+    // No inline defaults: with Xcode 27, @State is a macro and an inline
+    // default wins over the value init sets (TN3211), so editing an
+    // "at least N" routine would open as "All required, 3".
+    @State private var ruleMode: RuleMode
+    @State private var atLeastTarget: Int
 
     enum RuleMode: String, CaseIterable, Identifiable {
         case allRequired
@@ -38,6 +41,8 @@ struct GFAddEditRoutineView: View {
                 _atLeastTarget = State(initialValue: max(1, n))
             }
         } else {
+            _ruleMode = State(initialValue: .allRequired)
+            _atLeastTarget = State(initialValue: 3)
             _draft = State(initialValue: GFRoutine(
                 name: "",
                 emoji: "✅",
