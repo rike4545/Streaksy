@@ -427,7 +427,9 @@
 				INFOPLIST_FILE = "Streaksy-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				MARKETING_VERSION = 2026.2.27;
+				MARKETING_VERSION = 2026.11.26;
+				INFOPLIST_KEY_CFBundleDisplayName = Streaksy;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				PRODUCT_BUNDLE_IDENTIFIER = Me.streaksy;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -458,7 +460,9 @@
 				INFOPLIST_FILE = "Streaksy-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				MARKETING_VERSION = 2026.2.27;
+				MARKETING_VERSION = 2026.11.26;
+				INFOPLIST_KEY_CFBundleDisplayName = Streaksy;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				PRODUCT_BUNDLE_IDENTIFIER = Me.streaksy;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
