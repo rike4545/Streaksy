@@ -125,7 +125,7 @@ struct GFAdBannerPlacement: View {
         // Anchored adaptive banner: Google's recommended size for a banner that
         // spans a width. The minimum of 320 keeps the request valid before the
         // first layout pass has measured the width.
-        let adSize = currentOrientationAnchoredAdaptiveBanner(width: max(320, availableWidth))
+        let adSize = AdSizeBanner
 
         Color.clear
             .frame(height: isLoaded ? adSize.size.height : 0)
