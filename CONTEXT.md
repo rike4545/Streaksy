@@ -1,6 +1,6 @@
 # CONTEXT
 
-Short working state for the next session (person or AI). Read this first, then `README.md`.
+Short working state for the next session (person or AI). Read this first (there is no README yet; `CLAUDE.md` has the standing rules).
 Keep it under ~40 lines. Update it at the end of every working session. This repo is public: keep this file technical — no credentials, business plans or private notes.
 
 ## Current focus
