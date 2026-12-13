@@ -109,8 +109,8 @@ final class GFAdsManager {
     }
 }
 
-/// The adaptive banner. It is sized to the width it is given, clipped to that
-/// slot, and takes no space until AdMob has delivered an ad, so an empty or
+/// The single fixed 320x50 banner (AdMob `AdSizeBanner`). It is clipped to its
+/// slot and takes no space until AdMob has delivered an ad, so an empty or
 /// failed load never leaves a blank gap.
 struct GFAdBannerPlacement: View {
     let adUnitID: String
@@ -122,9 +122,8 @@ struct GFAdBannerPlacement: View {
 
     var body: some View {
         #if canImport(GoogleMobileAds)
-        // Anchored adaptive banner: Google's recommended size for a banner that
-        // spans a width. The minimum of 320 keeps the request valid before the
-        // first layout pass has measured the width.
+        // Fixed 320x50 banner, per the project's ad rules. Adaptive and large
+        // banner sizes are not used.
         let adSize = AdSizeBanner
 
         Color.clear
