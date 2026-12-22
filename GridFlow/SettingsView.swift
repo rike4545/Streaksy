@@ -254,7 +254,7 @@ struct SettingsView: View {
 
             if adsManager.privacyOptionsRequired {
                 Button {
-                    Task { await adsManager.presentPrivacyOptions() }
+                    Task { await adsManager.presentPrivacyOptions(adsRemoved: monetization.isAdsRemoved) }
                 } label: {
                     Label("Ad Privacy Choices", systemImage: "hand.raised")
                 }

@@ -58,4 +58,23 @@ struct AdSupportPolicyTests {
         defaults.set("0000000000", forKey: "IABTCF_PurposeConsents")
         #expect(!AdSupportPolicy.declinedInConsentForm(defaults: defaults))
     }
+
+    @Test func promptsWaitForConsentFlowIncludingRetries() throws {
+        let suite = "AdSupportCenterTests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(Date.now.addingTimeInterval(-40 * day), forKey: "adSupport.installDate.v1")
+
+        let center = AdSupportCenter(defaults: defaults)
+        center.consentFlowDidFinish()
+
+        // A retry is running when the product arrives: hold the prompt back.
+        center.consentFlowWillBegin()
+        center.update(isAdFree: false, productAvailable: true)
+        #expect(center.activePrompt == nil)
+
+        center.consentFlowDidFinish()
+        #expect(center.activePrompt != nil)
+    }
 }

@@ -20,6 +20,7 @@ struct GridFlowApp: App {
     @State private var store = GFStore()
     @State private var monetization = GFMonetizationManager()
     @State private var adsManager = GFAdsManager()
+    @Environment(\.scenePhase) private var scenePhase
 
     // Optional override (defaults to System)
     @AppStorage("gfAppearanceMode") private var appearanceModeRaw: String = GFAppearanceMode.system.rawValue
@@ -39,10 +40,19 @@ struct GridFlowApp: App {
                 .environment(adsManager)
                 .preferredColorScheme(preferredScheme) // enables dark mode support + optional override
                 .tint(Color(hex: accentHex))
-                .task {
-                    await monetization.refreshEntitlements()
-                    await adsManager.startSDKIfNeeded(adsRemoved: monetization.isAdsRemoved)
+                .task { await startAds() }
+                .onChange(of: scenePhase) { _, phase in
+                    // Retries ad setup if an earlier attempt could not finish,
+                    // such as a first launch while offline.
+                    guard phase == .active else { return }
+                    Task { await startAds() }
                 }
         }
+    }
+
+    /// Checks for a Remove Ads purchase first, so buyers never see ad consent.
+    private func startAds() async {
+        await monetization.refreshEntitlements()
+        await adsManager.startSDKIfNeeded(adsRemoved: monetization.isAdsRemoved)
     }
 }

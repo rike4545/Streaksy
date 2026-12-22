@@ -17,7 +17,19 @@ final class GFAdsManager {
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/2699365544"
     static let debugBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
 
+    /// Longest the first ad request waits for mediation adapters. Google's own
+    /// limit is 30 seconds, which is longer than many visits to the app.
+    static let adapterStartupLimit: Duration = .seconds(4)
+
+    /// True once the SDK is ready for ad requests: every adapter has started,
+    /// or `adapterStartupLimit` has passed.
     private(set) var didStartSDK = false
+
+    /// True once `MobileAds.start()` has been called; it must run only once.
+    private var hasRequestedSDKStart = false
+
+    /// True while the consent form or tracking prompt may be on screen.
+    private var isRunningConsentFlow = false
 
     /// True once Google's consent form (EEA, UK, Switzerland) allows ad requests.
     private(set) var canRequestAds = false
@@ -34,11 +46,24 @@ final class GFAdsManager {
 
     /// Runs Google's consent form, then Apple's tracking prompt, then starts
     /// the SDK only if consent allows ads. Someone who bought Remove Ads skips
-    /// all of it. When this returns, the Remove Ads offer and the 30-day
+    /// all of it. When the flow finishes, the Remove Ads offer and the 30-day
     /// reminder may run.
+    ///
+    /// Safe to call again: it does nothing once the SDK has been started, and
+    /// retries if an earlier attempt could not get consent (for example, a
+    /// first launch while offline).
     func startSDKIfNeeded(adsRemoved: Bool = false) async {
-        defer { AdSupportCenter.shared.consentFlowDidFinish() }
-        guard !didStartSDK, !adsRemoved else { return }
+        // A second caller must not report the flow as finished while a form is
+        // still up, and a retry must not open a form over the support sheet.
+        guard !isRunningConsentFlow, AdSupportCenter.shared.activePrompt == nil else { return }
+        isRunningConsentFlow = true
+        AdSupportCenter.shared.consentFlowWillBegin()
+        defer {
+            isRunningConsentFlow = false
+            AdSupportCenter.shared.consentFlowDidFinish()
+        }
+
+        guard !hasRequestedSDKStart, !adsRemoved else { return }
         guard isConfigured else {
             #if DEBUG
             print("AdMob disabled: missing \(Self.infoPlistAppIDKey) in Info.plist")
@@ -66,16 +91,36 @@ final class GFAdsManager {
         await requestTrackingPermissionIfNeeded()
 
         guard canRequestAds else { return }
+        hasRequestedSDKStart = true
+        startMobileAds()
+    }
 
+    /// Starts the SDK and allows ad requests when every adapter is ready or
+    /// `adapterStartupLimit` passes, whichever comes first. Slower adapters
+    /// keep starting in the background and can join later requests.
+    private func startMobileAds() {
         #if canImport(GoogleMobileAds)
-        _ = await MobileAds.shared.start()
+        Task {
+            _ = await MobileAds.shared.start()
+            markSDKReady()
+        }
+        Task {
+            try? await Task.sleep(for: Self.adapterStartupLimit)
+            markSDKReady()
+        }
+        #else
+        markSDKReady()
         #endif
+    }
 
+    private func markSDKReady() {
+        guard !didStartSDK else { return }
         didStartSDK = true
     }
 
-    /// Opens Google's privacy options so the person can change their ad choice.
-    func presentPrivacyOptions() async {
+    /// Opens Google's privacy options so the person can change their ad choice,
+    /// then starts the SDK if that choice newly allows ads.
+    func presentPrivacyOptions(adsRemoved: Bool) async {
         #if canImport(UserMessagingPlatform)
         do {
             try await ConsentForm.presentPrivacyOptionsForm(from: nil)
@@ -86,7 +131,7 @@ final class GFAdsManager {
         }
         canRequestAds = ConsentInformation.shared.canRequestAds
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
-        AdSupportCenter.shared.evaluate()
+        await startSDKIfNeeded(adsRemoved: adsRemoved)
         #endif
     }
 
@@ -110,8 +155,8 @@ final class GFAdsManager {
 }
 
 /// The single fixed 320x50 banner (AdMob `AdSizeBanner`). It is clipped to its
-/// slot and takes no space until AdMob has delivered an ad, so an empty or
-/// failed load never leaves a blank gap.
+/// slot and takes no space until AdMob has delivered its first ad, so an empty
+/// or failed first load never leaves a blank gap. After that it stays visible.
 struct GFAdBannerPlacement: View {
     let adUnitID: String
 
@@ -221,7 +266,8 @@ private struct GFAdBannerRepresentable: UIViewRepresentable {
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-            isLoaded.wrappedValue = false
+            // Leave `isLoaded` alone: when a refresh fails, the previous ad is
+            // still in the banner and should stay visible.
             #if DEBUG
             print("AdMob banner failed: \(error.localizedDescription)")
             #endif
