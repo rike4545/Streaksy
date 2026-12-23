@@ -8,6 +8,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Decisions locked
 - Fixed 320x50 banner (PR #11).
+- Banner loading (PR #15): wait at most 4 s for mediation adapters, keep a loaded banner when a refresh fails, retry ad setup on foreground and after a privacy change.
 - Never described as free (PR #9).
 - Editing a routine keeps its rule (PR #6).
 
@@ -25,10 +26,13 @@ xcodebuild -project "Streaksy.xcodeproj" -scheme "Streaksy" \
 Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not part of this check — say so rather than implying they passed. Simulator ads are Google test ads; production serving needs a release-like device build checked with Ad Inspector. Source folders are still named `GridFlow*`; targets are `Streaksy*`.
 
 ## Open questions / deferred
-- No open PRs or issues.
+- PR #15 was merged without an Xcode build or test run. Still to check: build and unit tests; banner on a normal launch; first launch offline, then reconnect and reopen; banner survives a failed refresh; release-like device build in Ad Inspector.
+- CI runs only dependency and security scans; it does not build the app.
+- The Unity, InMobi and Liftoff adapter packages track `main`, and `Package.resolved` has no pins. Pin them to released versions?
+- PR #14 (add `AGENTS.md`) is open.
 - Rename `GridFlow*` folders to match the app name, or leave as is?
 
 ## Pick up here
-No pending work; start from the next feature request.
+On a Mac, run the Verify commands on `main`, then the PR #15 banner checks above.
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-23_
