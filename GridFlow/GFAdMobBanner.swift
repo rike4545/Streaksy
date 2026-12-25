@@ -210,6 +210,15 @@ struct GFAdAccessoryModifier: ViewModifier {
 }
 
 #if canImport(GoogleMobileAds)
+/// Seconds to wait before asking for another banner after consecutive failed
+/// first loads: 20, 40, 80, 160, then every 5 minutes while it is on screen.
+enum AdBannerRetryPolicy {
+    static func delay(afterFailures failures: Int) -> Double {
+        guard failures <= 4 else { return 300 }
+        return 20 * Double(1 << max(0, failures - 1))
+    }
+}
+
 private struct GFAdBannerRepresentable: UIViewRepresentable {
     let adUnitID: String
     let adSize: AdSize
@@ -256,21 +265,40 @@ private struct GFAdBannerRepresentable: UIViewRepresentable {
         var lastLoadedSize: CGSize = .zero
         var lastLoadedUnitID: String = ""
         private let isLoaded: Binding<Bool>
+        /// True once an ad has shown. After that the SDK refreshes the banner
+        /// by itself, and a failed refresh keeps the current ad on screen.
+        private var hasLoadedAd = false
+        private var failedAttempts = 0
+        private var retryTask: Task<Void, Never>?
 
         init(isLoaded: Binding<Bool>) {
             self.isLoaded = isLoaded
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            hasLoadedAd = true
+            failedAttempts = 0
+            retryTask?.cancel()
             isLoaded.wrappedValue = true
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-            // Leave `isLoaded` alone: when a refresh fails, the previous ad is
-            // still in the banner and should stay visible.
             #if DEBUG
             print("AdMob banner failed: \(error.localizedDescription)")
             #endif
+            guard !hasLoadedAd else { return }
+            failedAttempts += 1
+            let delay = AdBannerRetryPolicy.delay(afterFailures: failedAttempts)
+            retryTask?.cancel()
+            retryTask = Task { @MainActor [weak bannerView] in
+                try? await Task.sleep(for: .seconds(delay))
+                // While the banner is off screen, wait another round instead of spending a request.
+                while !Task.isCancelled, let view = bannerView, view.window == nil {
+                    try? await Task.sleep(for: .seconds(delay))
+                }
+                guard !Task.isCancelled, let bannerView else { return }
+                bannerView.load(Request())
+            }
         }
     }
 }
