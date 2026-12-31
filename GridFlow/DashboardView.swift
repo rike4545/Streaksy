@@ -38,6 +38,10 @@ struct DashboardView: View {
                         habitsSection
                         routinesSection
                         eventsSection
+                        // Last, and only once there is something to track.
+                        if hasAnythingToTrack {
+                            NativeAdCard(slot: "dashboard")
+                        }
                     }
                     .padding(.horizontal, 14)
                     .padding(.top, 10)
@@ -45,6 +49,7 @@ struct DashboardView: View {
                 }
             }
             .navigationTitle("GridFlow")
+            .claimsNativeAd("dashboard", when: hasAnythingToTrack)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -84,6 +89,12 @@ struct DashboardView: View {
         .sheet(item: $quickLogHabit) { habit in
             gfDetented(DashboardQuickLogSheet(habit: habit, day: quickLogDay))
         }
+    }
+
+    private var hasAnythingToTrack: Bool {
+        store.habits.contains { !$0.isArchived }
+            || store.routines.contains { !$0.isArchived }
+            || store.events.contains { !$0.isArchived }
     }
 
     // MARK: - Sections

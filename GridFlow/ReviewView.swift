@@ -11,6 +11,7 @@ struct ReviewView: View {
         let habits = filteredHabits()
         let routines = filteredRoutines()
         let events = filteredEvents()
+        let hasResults = !(habits.isEmpty && routines.isEmpty && events.isEmpty)
 
         NavigationStack {
             ZStack {
@@ -22,6 +23,10 @@ struct ReviewView: View {
                         habitsSection(habits: habits)
                         routinesSection(routines: routines)
                         eventsSection(events: events)
+                        // Last, and never under an empty list.
+                        if hasResults {
+                            NativeAdCard(slot: "review")
+                        }
                     }
                     .padding(.horizontal, 14)
                     .padding(.top, 10)
@@ -29,6 +34,7 @@ struct ReviewView: View {
                 }
             }
             .navigationTitle("Review")
+            .claimsNativeAd("review", when: hasResults)
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .automatic),

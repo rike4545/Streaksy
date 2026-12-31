@@ -12,10 +12,12 @@ import UserMessagingPlatform
 @MainActor
 @Observable
 final class GFAdsManager {
+    static let shared = GFAdsManager()
+
     static let infoPlistAppIDKey = "GADApplicationIdentifier"
     static let appID = "ca-app-pub-9917450718827221~5441078952"
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/2699365544"
-    static let debugBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+    static let debugBannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
 
     /// Longest the first ad request waits for mediation adapters. Google's own
     /// limit is 30 seconds, which is longer than many visits to the app.
@@ -116,6 +118,8 @@ final class GFAdsManager {
     private func markSDKReady() {
         guard !didStartSDK else { return }
         didStartSDK = true
+        // The first native ad loads now, before a screen needs it.
+        NativeAdStore.shared.preload()
     }
 
     /// Opens Google's privacy options so the person can change their ad choice,
@@ -131,6 +135,7 @@ final class GFAdsManager {
         }
         canRequestAds = ConsentInformation.shared.canRequestAds
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        NativeAdStore.shared.accessChanged()
         await startSDKIfNeeded(adsRemoved: adsRemoved)
         #endif
     }
@@ -149,7 +154,7 @@ final class GFAdsManager {
     }
 
     /// No ad request before consent allows it.
-    var canShowBanner: Bool {
+    var canShowAds: Bool {
         isConfigured && didStartSDK && canRequestAds
     }
 }
@@ -198,7 +203,7 @@ struct GFAdAccessoryModifier: ViewModifier {
     @Environment(GFAdsManager.self) private var adsManager
 
     func body(content: Content) -> some View {
-        if !monetization.isAdsRemoved && adsManager.canShowBanner {
+        if !monetization.isAdsRemoved && adsManager.canShowAds {
             content.tabViewBottomAccessory {
                 GFAdBannerPlacement(adUnitID: adsManager.bannerAdUnitID)
                     .padding(.horizontal, 16)

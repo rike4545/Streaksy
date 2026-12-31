@@ -18,8 +18,8 @@ struct GridFlowApp: App {
     }
 
     @State private var store = GFStore()
-    @State private var monetization = GFMonetizationManager()
-    @State private var adsManager = GFAdsManager()
+    @State private var monetization = GFMonetizationManager.shared
+    @State private var adsManager = GFAdsManager.shared
     @Environment(\.scenePhase) private var scenePhase
 
     // Optional override (defaults to System)
