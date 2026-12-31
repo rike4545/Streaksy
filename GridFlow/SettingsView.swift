@@ -202,7 +202,7 @@ struct SettingsView: View {
     private var premiumSection: some View {
         SwiftUI.Section(
             header: Text("Premium"),
-            footer: Text("Premium removes banner ads across the app.")
+            footer: Text("Premium removes all ads across the app.")
         ) {
             if monetization.isAdsRemoved {
                 Label("Premium active", systemImage: "checkmark.seal.fill")
@@ -438,6 +438,7 @@ struct SettingsView: View {
         Accent: \(accentHex)
         Ads removed: \(monetization.isAdsRemoved)
         Banner unit: \(GFAdsManager.productionBannerAdUnitID)
+        Native unit: \(NativeAdConfig.liveUnitID)
         Habits: \(store.habits.count)
         Routines: \(store.routines.count)
         Events: \(store.events.count)

@@ -7,7 +7,8 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - Streak/routine tracker (source folders still use the old GridFlow name).
 
 ## Decisions locked
-- Fixed 320x50 banner (PR #11).
+- Native ads alongside the 320x50 banner (owner decision, December 2026), at the end of Dashboard and Review. They load right after consent, a card shows only once its ad is ready, and an unused ad is replaced after 55 minutes (`NativeAds.swift`).
+- Fixed 320x50 banner (PR #11), pinned above the tab bar on each tab under an "Advertisement" label, not in the tab bar accessory (too short for the label).
 - Banner loading (PR #15): wait at most 4 s for mediation adapters, keep a loaded banner when a refresh fails, retry ad setup on foreground and after a privacy change.
 - Never described as free (PR #9).
 - Editing a routine keeps its rule (PR #6).

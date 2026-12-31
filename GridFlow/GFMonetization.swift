@@ -5,6 +5,8 @@ import StoreKit
 @MainActor
 @Observable
 final class GFMonetizationManager {
+    static let shared = GFMonetizationManager()
+
     static let removeAdsProductID = "me.streaksy.premium.remove_ads"
     private static let cachedEntitlementKey = "gf.cached.remove_ads.entitlement"
 
@@ -99,8 +101,10 @@ final class GFMonetizationManager {
             break
         }
 
+        let changed = isAdsRemoved != unlocked
         isAdsRemoved = unlocked
         UserDefaults.standard.set(unlocked, forKey: Self.cachedEntitlementKey)
+        if changed { NativeAdStore.shared.accessChanged() }
     }
 
     private func verified<T>(_ result: VerificationResult<T>) throws -> T {

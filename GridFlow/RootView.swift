@@ -9,20 +9,21 @@ struct RootView: View {
             // and stay a tab bar in compact widths.
             Tab("Dashboard", systemImage: "square.grid.2x2") {
                 DashboardView()
+                    .modifier(GFPinnedAdBanner())
             }
 
             Tab("Review", systemImage: "chart.line.uptrend.xyaxis") {
                 ReviewView()
+                    .modifier(GFPinnedAdBanner())
             }
 
             Tab("Settings", systemImage: "gear") {
                 SettingsView()
+                    .modifier(GFPinnedAdBanner())
             }
         }
         .tabViewStyle(.sidebarAdaptable)
         .toolbarBackground(.visible, for: .tabBar)
         .toolbarBackground(.ultraThinMaterial, for: .tabBar)
-        // One banner for the whole app, shown in the native accessory above the tab bar.
-        .modifier(GFAdAccessoryModifier())
     }
 }

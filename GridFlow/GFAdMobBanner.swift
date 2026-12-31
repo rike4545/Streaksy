@@ -12,10 +12,12 @@ import UserMessagingPlatform
 @MainActor
 @Observable
 final class GFAdsManager {
+    static let shared = GFAdsManager()
+
     static let infoPlistAppIDKey = "GADApplicationIdentifier"
     static let appID = "ca-app-pub-9917450718827221~5441078952"
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/2699365544"
-    static let debugBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+    static let debugBannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
 
     /// Longest the first ad request waits for mediation adapters. Google's own
     /// limit is 30 seconds, which is longer than many visits to the app.
@@ -116,6 +118,8 @@ final class GFAdsManager {
     private func markSDKReady() {
         guard !didStartSDK else { return }
         didStartSDK = true
+        // The first native ad loads now, before a screen needs it.
+        NativeAdStore.shared.preload()
     }
 
     /// Opens Google's privacy options so the person can change their ad choice,
@@ -131,6 +135,7 @@ final class GFAdsManager {
         }
         canRequestAds = ConsentInformation.shared.canRequestAds
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        NativeAdStore.shared.accessChanged()
         await startSDKIfNeeded(adsRemoved: adsRemoved)
         #endif
     }
@@ -149,62 +154,61 @@ final class GFAdsManager {
     }
 
     /// No ad request before consent allows it.
-    var canShowBanner: Bool {
+    var canShowAds: Bool {
         isConfigured && didStartSDK && canRequestAds
     }
 }
 
-/// The single fixed 320x50 banner (AdMob `AdSizeBanner`). It is clipped to its
-/// slot and takes no space until AdMob has delivered its first ad, so an empty
-/// or failed first load never leaves a blank gap. After that it stays visible.
+/// One fixed 320x50 banner (AdMob `AdSizeBanner`) under an "Advertisement"
+/// label. It takes no space until AdMob has delivered its first ad, so an empty
+/// or failed first load never leaves a blank bar. After that it stays visible.
 struct GFAdBannerPlacement: View {
     let adUnitID: String
 
-    @State private var availableWidth: CGFloat = 0
     @State private var isLoaded = false
-
-    private let cornerRadius: CGFloat = 14
 
     var body: some View {
         #if canImport(GoogleMobileAds)
-        // Fixed 320x50 banner, per the project's ad rules. Adaptive and large
-        // banner sizes are not used.
-        let adSize = AdSizeBanner
-
-        Color.clear
-            .frame(height: isLoaded ? adSize.size.height : 0)
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.size.width
-            } action: { newWidth in
-                availableWidth = newWidth
+        VStack(spacing: 4) {
+            if isLoaded {
+                Text("Advertisement")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
-            .overlay {
-                GFAdBannerRepresentable(adUnitID: adUnitID, adSize: adSize, isLoaded: $isLoaded)
-                    .frame(width: adSize.size.width, height: adSize.size.height)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .clipped()
+            GFAdBannerRepresentable(adUnitID: adUnitID, adSize: AdSizeBanner, isLoaded: $isLoaded)
+                // The banner keeps its full size: the SDK refuses to load an ad
+                // into a view with no height. Only the slot collapses.
+                .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
+                .frame(height: isLoaded ? AdSizeBanner.size.height : 0, alignment: .top)
+                .clipped()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, isLoaded ? 6 : 0)
+        .background {
+            if isLoaded { Rectangle().fill(.bar).ignoresSafeArea(edges: .horizontal) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Advertisement")
+        .accessibilityHidden(!isLoaded)
         #else
         Color.clear.frame(height: 0)
         #endif
     }
 }
 
-/// Places the banner in the native bottom accessory above the tab bar (iOS 26+),
-/// so it picks up the system's glass styling and never covers the tab bar.
+/// Pins the banner above the tab bar. Put it on each tab's screen. The system's
+/// tab bar accessory is not used: it is no taller than the ad, so the label does
+/// not fit, and it shows as an empty bar until an ad loads.
 /// Hidden when the user has removed ads or the SDK is not configured.
-struct GFAdAccessoryModifier: ViewModifier {
+struct GFPinnedAdBanner: ViewModifier {
     @Environment(GFMonetizationManager.self) private var monetization
     @Environment(GFAdsManager.self) private var adsManager
 
     func body(content: Content) -> some View {
-        if !monetization.isAdsRemoved && adsManager.canShowBanner {
-            content.tabViewBottomAccessory {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            if !monetization.isAdsRemoved && adsManager.canShowAds {
                 GFAdBannerPlacement(adUnitID: adsManager.bannerAdUnitID)
-                    .padding(.horizontal, 16)
             }
-        } else {
-            content
         }
     }
 }
